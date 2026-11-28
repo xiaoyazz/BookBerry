@@ -119,6 +119,34 @@ export function AboutPage() {
         </p>
       </section>
 
+      <section aria-labelledby="model-heading">
+        <h2 id="model-heading" className="font-serif text-2xl">
+          The machine-learning models
+        </h2>
+        <p className="mt-4 leading-relaxed">
+          Each review gets a sentiment label (positive, neutral or negative) from a classifier
+          trained on about 19,700 reviews.
+        </p>
+        <dl className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface">
+          {modelFacts.map((f) => (
+            <div key={f.term} className="grid gap-1 px-4 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4">
+              <dt className="text-sm font-medium">{f.term}</dt>
+              <dd className="text-sm text-muted">{f.detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm leading-relaxed text-muted">
+          Accuracy alone is misleading here, because 87% of reviews are positive. Macro F1 weighs
+          the three classes equally. Positive and negative are predicted well; neutral, often a
+          mixed three-star review, is the weakest class (F1 0.31).
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-muted">
+          Recommendations use a separate content-based method: a weighted mix of TF-IDF cosine
+          similarity on book descriptions (40%) and on review text (40%), plus genre overlap
+          (Jaccard, 20%).
+        </p>
+      </section>
+
       <section aria-labelledby="stack-heading">
         <h2 id="stack-heading" className="font-serif text-2xl">
           Tech stack
