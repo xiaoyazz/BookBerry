@@ -13,9 +13,5 @@ describe('AboutPage', () => {
       'href',
       'https://github.com/xiaoyazz',
     );
-    expect(screen.getByRole('link', { name: 'source code for BookBerry' })).toHaveAttribute(
-      'href',
-      'https://github.com/xiaoyazz/BookBerry',
-    );
   });
 });

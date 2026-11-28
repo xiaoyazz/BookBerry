@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 
 const GITHUB_PROFILE = 'https://github.com/xiaoyazz';
-const REPOSITORY = 'https://github.com/xiaoyazz/BookBerry';
 
 const features = [
   {
@@ -40,13 +39,6 @@ const stack = [
     layer: 'Infrastructure',
     tech: 'Docker, GitHub Actions, Cloud Run, Firebase Hosting, Neon Postgres',
   },
-];
-
-const pipeline = [
-  'Real reviews from the Amazon Reviews 2023 dataset are cleaned and imported into PostgreSQL.',
-  'The import queues batches of review ids on Pub/Sub, which pushes each batch to the backend.',
-  'The backend sends the reviews to the ML service and stores each prediction once per model version, so a repeated delivery never creates duplicates.',
-  'The app reads the results through a typed API and turns them into charts, insights and recommendations.',
 ];
 
 const modelFacts = [
