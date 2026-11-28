@@ -1,6 +1,6 @@
 # Deployment
 
-> **Status:** written and checked for consistency with the code, but **not run yet**. No cloud resources exist. Expect to adjust details on the first real deploy.
+> **Status:** deployed and verified on 2026-11-28 by following these steps. The notes marked **Gotcha** describe problems hit on that first deploy.
 
 ## Target
 
@@ -40,7 +40,7 @@ Create a Firebase project (this also creates the Google Cloud project), upgrade 
 gcloud config set project PROJECT_ID
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
   pubsub.googleapis.com secretmanager.googleapis.com iamcredentials.googleapis.com \
-  firebasehosting.googleapis.com
+  sts.googleapis.com iam.googleapis.com firebasehosting.googleapis.com
 gcloud artifacts repositories create bookberry --repository-format=docker --location=us-central1
 ```
 
@@ -64,12 +64,19 @@ for role in roles/run.admin roles/artifactregistry.writer roles/iam.serviceAccou
 done
 ```
 
+**Gotcha:** a new service account can take up to a minute to become visible. If the role bindings fail with `Service account ... does not exist`, wait and run the loop again.
+
 ### 3. Database (Neon)
 
-Create a Neon project in a US region. Copy two connection strings: the **pooled** one (for the app) and the **direct** one (for migrations and imports).
+Create a Neon project in a US region. In the console, **Connect** shows the connection string. Turn **Connection pooling** on for the **pooled** one (host contains `-pooler`, used by the app) and off for the **direct** one (used for migrations and imports).
+
+**Gotcha:** Neon hides the password in that dialog until you click **Show password**. A URL copied while the password is hidden contains a placeholder, and the database rejects it: Prisma reports `P1000` (authentication failed) or `P1001` (can't reach server). Reveal the password before copying.
+
+Enter the URL at a hidden prompt, so it stays out of shell history. The line printed before saving should read `starts: postgresql://` and show a password length of about 16:
 
 ```bash
-printf %s 'POOLED_CONNECTION_STRING' | gcloud secrets create bookberry-database-url --data-file=-
+read -rsp "Pooled URL: " U && echo && echo "starts: ${U:0:13}  pw length: $(echo "$U" | sed -E 's#^[^:]+://[^:]+:([^@]*)@.*#\1#' | tr -d '\n' | wc -c)" \
+  && printf %s "$U" | gcloud secrets create bookberry-database-url --data-file=- ; unset U
 gcloud secrets add-iam-policy-binding bookberry-database-url \
   --member="serviceAccount:bookberry-backend@PROJECT_ID.iam.gserviceaccount.com" \
   --role=roles/secretmanager.secretAccessor
@@ -77,13 +84,37 @@ gcloud secrets add-iam-policy-binding bookberry-database-url \
 
 ### 4. GitHub → Google Cloud without keys
 
-Set up Workload Identity Federation for the repository and allow it to impersonate `github-deploy`, following the official guide: https://github.com/google-github-actions/auth#workload-identity-federation-through-a-service-account
+Set up Workload Identity Federation, so GitHub Actions can sign in as `github-deploy` without a stored key. Replace `OWNER/REPO` with the repository's full name. (Background: https://github.com/google-github-actions/auth#workload-identity-federation-through-a-service-account)
 
-Then in the GitHub repository settings:
+```bash
+PROJECT_NUMBER=$(gcloud projects describe PROJECT_ID --format='value(projectNumber)')
 
-- **Variables:** `GCP_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER` (the provider's full resource name)
-- **Secrets:** `DATABASE_DIRECT_URL` (Neon direct connection string)
-- **Environment:** `production` (optionally with required reviewers, so deploys need approval)
+gcloud iam workload-identity-pools create github --location=global
+gcloud iam workload-identity-pools providers create-oidc github --location=global \
+  --workload-identity-pool=github --issuer-uri=https://token.actions.githubusercontent.com \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+  --attribute-condition="assertion.repository=='OWNER/REPO'"
+gcloud iam service-accounts add-iam-policy-binding github-deploy@PROJECT_ID.iam.gserviceaccount.com \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/OWNER/REPO"
+```
+
+**Gotcha:** if the last command fails with `PERMISSION_DENIED ... (or it may not exist)`, check the service account's address. A shell variable that is empty in a new terminal produces an address with no project in it, and Google reports that as a permission error.
+
+Then set up the GitHub repository:
+
+```bash
+gh variable set GCP_PROJECT_ID --body PROJECT_ID
+gh variable set GCP_WORKLOAD_IDENTITY_PROVIDER \
+  --body "projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/github"
+gh api -X PUT repos/OWNER/REPO/environments/production
+
+# Neon direct URL (pooling off, password shown), entered at a hidden prompt
+read -rsp "Direct URL: " U && echo && echo "starts: ${U:0:13}  pw length: $(echo "$U" | sed -E 's#^[^:]+://[^:]+:([^@]*)@.*#\1#' | tr -d '\n' | wc -c)" \
+  && printf %s "$U" | gh secret set DATABASE_DIRECT_URL ; unset U
+```
+
+The `production` environment can also require reviewers, so each deploy needs approval.
 
 ### 5. First deploy
 
@@ -134,6 +165,14 @@ PUBSUB_EMULATOR_HOST= GCP_PROJECT_ID=PROJECT_ID DATABASE_URL='DIRECT_CONNECTION_
 ```
 
 The import publishes analysis jobs to the real `review-analysis` topic, and Pub/Sub pushes them to the deployed backend. Check progress with `SELECT count(*) FROM review_sentiments;` in the Neon console. Failed jobs land in `review-analysis-dlq-sub`.
+
+On the first deploy, one batch of 50 failed while the ML service was still starting up. To queue every review that still has no result, run this from `backend/` with the same variables as the import:
+
+```bash
+PUBSUB_EMULATOR_HOST= GCP_PROJECT_ID=PROJECT_ID DATABASE_URL='DIRECT_CONNECTION_STRING' npm run analysis:enqueue
+```
+
+Once those reviews have results, remove the old messages with `gcloud pubsub subscriptions pull review-analysis-dlq-sub --auto-ack --limit 10`.
 
 ### 8. Check
 
