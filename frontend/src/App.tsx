@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { LoadingState } from './components/States';
+import { AboutPage } from './pages/AboutPage';
 import { BooksPage } from './pages/BooksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -32,6 +33,7 @@ export function App() {
             </Suspense>
           }
         />
+        <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
