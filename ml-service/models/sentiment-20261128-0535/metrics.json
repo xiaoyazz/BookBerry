@@ -1,35 +1,35 @@
 {
-  "version": "sentiment-20261128-0525",
-  "trainedAt": "2026-11-28T05:25:36+00:00",
+  "version": "sentiment-20261128-0535",
+  "trainedAt": "2026-11-28T05:35:56+00:00",
   "chosenModel": "logistic_regression",
   "selection": "highest validation macro F1",
   "labeling": "1-2 stars negative, 3 neutral, 4-5 positive (weak labels)",
   "cleaning": {
-    "loaded": 20438,
+    "loaded": 20497,
     "emptyRemoved": 0,
-    "duplicatesRemoved": 767
+    "duplicatesRemoved": 752
   },
   "splits": {
     "train": {
-      "reviews": 13498,
-      "books": 93,
-      "positive": 11494,
-      "negative": 1207,
-      "neutral": 797
+      "reviews": 14523,
+      "books": 74,
+      "positive": 12223,
+      "negative": 1391,
+      "neutral": 909
     },
     "validation": {
-      "reviews": 3109,
-      "books": 20,
-      "positive": 2553,
-      "negative": 343,
-      "neutral": 213
+      "reviews": 2432,
+      "books": 16,
+      "positive": 2127,
+      "negative": 198,
+      "neutral": 107
     },
     "test": {
-      "reviews": 3064,
-      "books": 21,
-      "positive": 2665,
-      "negative": 250,
-      "neutral": 149
+      "reviews": 2790,
+      "books": 16,
+      "positive": 2422,
+      "negative": 218,
+      "neutral": 150
     }
   },
   "validation": [
@@ -38,66 +38,66 @@
       "params": {
         "C": 0.5
       },
-      "macroF1": 0.6499
+      "macroF1": 0.6314
     },
     {
       "model": "logistic_regression",
       "params": {
         "C": 2.0
       },
-      "macroF1": 0.642
+      "macroF1": 0.6321
     },
     {
       "model": "logistic_regression",
       "params": {
         "C": 8.0
       },
-      "macroF1": 0.6555
+      "macroF1": 0.6431
     },
     {
       "model": "naive_bayes",
       "params": {
         "alpha": 0.1
       },
-      "macroF1": 0.61
+      "macroF1": 0.5971
     },
     {
       "model": "naive_bayes",
       "params": {
         "alpha": 0.5
       },
-      "macroF1": 0.3682
+      "macroF1": 0.3797
     },
     {
       "model": "naive_bayes",
       "params": {
         "alpha": 1.0
       },
-      "macroF1": 0.3269
+      "macroF1": 0.3322
     }
   ],
   "test": {
     "logistic_regression": {
-      "accuracy": 0.8897,
-      "macroF1": 0.6292,
+      "accuracy": 0.895,
+      "macroF1": 0.6275,
       "perClass": {
         "negative": {
-          "precision": 0.6216,
-          "recall": 0.644,
-          "f1": 0.6326,
-          "support": 250
+          "precision": 0.6193,
+          "recall": 0.6193,
+          "f1": 0.6193,
+          "support": 218
         },
         "neutral": {
-          "precision": 0.2994,
-          "recall": 0.3154,
-          "f1": 0.3072,
-          "support": 149
+          "precision": 0.3169,
+          "recall": 0.3,
+          "f1": 0.3082,
+          "support": 150
         },
         "positive": {
-          "precision": 0.9509,
-          "recall": 0.9448,
-          "f1": 0.9479,
-          "support": 2665
+          "precision": 0.9535,
+          "recall": 0.9566,
+          "f1": 0.9551,
+          "support": 2422
         }
       },
       "confusionMatrix": {
@@ -108,44 +108,44 @@
         ],
         "matrix": [
           [
-            161,
-            28,
-            61
+            135,
+            37,
+            46
           ],
           [
-            33,
-            47,
-            69
+            38,
+            45,
+            67
           ],
           [
-            65,
-            82,
-            2518
+            45,
+            60,
+            2317
           ]
         ]
       }
     },
     "naive_bayes": {
-      "accuracy": 0.8851,
-      "macroF1": 0.5995,
+      "accuracy": 0.8882,
+      "macroF1": 0.596,
       "perClass": {
         "negative": {
-          "precision": 0.5325,
-          "recall": 0.72,
-          "f1": 0.6122,
-          "support": 250
+          "precision": 0.5343,
+          "recall": 0.6789,
+          "f1": 0.598,
+          "support": 218
         },
         "neutral": {
-          "precision": 0.3187,
-          "recall": 0.1946,
-          "f1": 0.2417,
-          "support": 149
+          "precision": 0.3152,
+          "recall": 0.1933,
+          "f1": 0.2397,
+          "support": 150
         },
         "positive": {
-          "precision": 0.9499,
-          "recall": 0.9392,
-          "f1": 0.9445,
-          "support": 2665
+          "precision": 0.9504,
+          "recall": 0.95,
+          "f1": 0.9502,
+          "support": 2422
         }
       },
       "confusionMatrix": {
@@ -156,45 +156,45 @@
         ],
         "matrix": [
           [
-            180,
-            13,
-            57
+            148,
+            20,
+            50
           ],
           [
-            45,
+            51,
             29,
-            75
+            70
           ],
           [
-            113,
-            49,
-            2503
+            78,
+            43,
+            2301
           ]
         ]
       }
     },
     "majorityBaseline": {
       "predicts": "positive",
-      "accuracy": 0.8698,
-      "macroF1": 0.3101,
+      "accuracy": 0.8681,
+      "macroF1": 0.3098,
       "perClass": {
         "negative": {
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0,
-          "support": 250
+          "support": 218
         },
         "neutral": {
           "precision": 0.0,
           "recall": 0.0,
           "f1": 0.0,
-          "support": 149
+          "support": 150
         },
         "positive": {
-          "precision": 0.8698,
+          "precision": 0.8681,
           "recall": 1.0,
-          "f1": 0.9304,
-          "support": 2665
+          "f1": 0.9294,
+          "support": 2422
         }
       },
       "confusionMatrix": {
@@ -207,17 +207,17 @@
           [
             0,
             0,
-            250
+            218
           ],
           [
             0,
             0,
-            149
+            150
           ],
           [
             0,
             0,
-            2665
+            2422
           ]
         ]
       }

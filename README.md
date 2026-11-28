@@ -41,15 +41,23 @@ Importing queues every new review on Pub/Sub. The backend receives each job, get
 
 ## Sentiment model
 
-Logistic Regression on TF-IDF features, trained on star ratings as weak labels with book-grouped splits. On held-out books: accuracy 0.890 and macro F1 0.629, against 0.870 and 0.310 for always predicting "positive". Full results, including where it struggles: [docs/sentiment-model.md](docs/sentiment-model.md).
+Logistic Regression on TF-IDF features, trained on star ratings as weak labels with book-grouped splits. On held-out books: accuracy 0.895 and macro F1 0.628, against 0.868 and 0.310 for always predicting "positive". Full results, including where it struggles: [docs/sentiment-model.md](docs/sentiment-model.md).
 
-Retrain:
+Retrain, rebuild recommendations, and reload:
 
 ```bash
 cd ml-service
 ../.venv/bin/python -m training.train --data ../data/processed/reviews.jsonl
+../.venv/bin/python -m training.recommend --data ../data/processed
 ../.venv/bin/python -m pytest
+cd ../backend && npm run db:import -- ../data/processed
 ```
+
+## Features so far
+
+- **Explore:** search, filter by genre and rating, sort, paginate.
+- **Dashboard:** totals, sentiment split, star ratings, reviews per year, genre comparison, and top-rated books, all scoped by one genre filter. Every chart has a table view.
+- **Book page:** sentiment and rating breakdowns, review trend, similar books with an explanation of each match, and reviews filterable by predicted sentiment with low-confidence predictions flagged.
 
 ## Backend development
 

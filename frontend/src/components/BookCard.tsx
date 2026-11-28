@@ -11,7 +11,10 @@ export function BookCard({ book }: { book: Book }) {
         to={`/books/${book.id}`}
         className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       >
-        <BookCover book={book} className="transition-transform group-hover:-translate-y-0.5" />
+        <BookCover
+          book={book}
+          className="w-full transition-transform group-hover:-translate-y-0.5"
+        />
         <h2 className="mt-3 line-clamp-2 font-serif text-base leading-snug group-hover:text-accent">
           {book.title}
         </h2>

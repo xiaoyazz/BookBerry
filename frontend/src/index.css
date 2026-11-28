@@ -15,6 +15,11 @@
   --color-on-accent: var(--on-accent);
 }
 
+/*
+ * Chart colors, checked with the dataviz palette validator against each mode's surface.
+ * Sentiment is diverging: blue (positive) and red (negative) poles with a gray midpoint.
+ */
+
 :root {
   --page: #faf7f2;
   --surface: #ffffff;
@@ -24,6 +29,12 @@
   --accent: #1f4d3a;
   --accent-soft: #e6eee9;
   --on-accent: #ffffff;
+  --chart-series: #24804f;
+  --chart-grid: #ece7dd;
+  --sentiment-positive: #2a78d6;
+  --sentiment-neutral: #8a877f;
+  --sentiment-negative: #e34948;
+  --on-sentiment-neutral: #ffffff;
   color-scheme: light;
 }
 
@@ -36,6 +47,12 @@
   --accent: #8fbf9f;
   --accent-soft: #233229;
   --on-accent: #141613;
+  --chart-series: #3fa36a;
+  --chart-grid: #2a2e28;
+  --sentiment-positive: #3987e5;
+  --sentiment-neutral: #b4b1a8;
+  --sentiment-negative: #e66767;
+  --on-sentiment-neutral: #141613;
   color-scheme: dark;
 }
 

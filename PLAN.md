@@ -89,7 +89,7 @@ BookBerry/
 - [x] **Phase 1 — Foundation:** repo setup, Docker Compose (Postgres, backend), Prisma schema, synthetic sample data, import script with reconciliation, health check.
 - [x] **Phase 2 — Book explorer:** books API (search, filter, sort, pagination), frontend layout, book cards, basic book page, light/dark mode.
 - [x] **Phase 3 — Data and ML:** Amazon dataset pipeline with reconciliation, model training and evaluation ([results](docs/sentiment-model.md)), FastAPI `/predict`, Pub/Sub analysis flow with dead-letter topic.
-- [ ] **Phase 4 — Analytics:** dashboard, book detail page, recommendations.
+- [x] **Phase 4 — Analytics:** dashboard with genre filter, book detail page (sentiment, ratings, trends, reviews with confidence flags), content-based recommendations with explanations. Frequently discussed topics move to Phase 5 (from opinion mining).
 - [ ] **Phase 5 — AI:** Gemini opinion mining and reading assistant.
 - [ ] **Phase 6 — Ship:** test pass, README, AI development notes, GitHub Actions, Cloud Run + Firebase deployment config, Pub/Sub push authentication (verify OIDC token on `/api/internal`).
 

@@ -1,6 +1,11 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { ThemeToggle } from './ThemeToggle';
 
+const navItems = [
+  { to: '/', label: 'Explore' },
+  { to: '/dashboard', label: 'Dashboard' },
+];
+
 export function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -17,13 +22,16 @@ export function Layout() {
             BookBerry
           </Link>
           <nav aria-label="Main" className="flex gap-6 text-sm">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) => (isActive ? 'text-ink' : 'text-muted hover:text-ink')}
-            >
-              Explore
-            </NavLink>
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end
+                className={({ isActive }) => (isActive ? 'text-ink' : 'text-muted hover:text-ink')}
+              >
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
           <div className="ml-auto">
             <ThemeToggle />
@@ -36,9 +44,13 @@ export function Layout() {
       </main>
 
       <footer className="border-t border-line">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted sm:px-6">
-          Books marked “Synthetic” use invented demo data, not real reader reviews.
-        </p>
+        <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-xs text-muted sm:px-6">
+          <p>
+            Review data: Amazon Reviews 2023 (Hou et al., McAuley Lab, UC San Diego), used for a
+            non-commercial portfolio project. Books marked “Synthetic” use invented demo data.
+          </p>
+          <p>Sentiment labels are model predictions and can be wrong.</p>
+        </div>
       </footer>
     </div>
   );

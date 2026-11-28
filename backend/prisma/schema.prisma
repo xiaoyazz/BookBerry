@@ -30,8 +30,24 @@ model Book {
   reviewCount   Int        @default(0) @map("review_count")
   createdAt     DateTime   @default(now()) @map("created_at")
   reviews       Review[]
+  similarBooks  BookSimilarity[] @relation("recommendedFor")
+  similarTo     BookSimilarity[] @relation("recommended")
 
   @@map("books")
+}
+
+/// Precomputed content-based recommendations, with the shared genres and review terms that explain each match.
+model BookSimilarity {
+  bookId        Int      @map("book_id")
+  book          Book     @relation("recommendedFor", fields: [bookId], references: [id], onDelete: Cascade)
+  similarBookId Int      @map("similar_book_id")
+  similarBook   Book     @relation("recommended", fields: [similarBookId], references: [id], onDelete: Cascade)
+  score         Float
+  sharedGenres  String[] @map("shared_genres")
+  sharedTerms   String[] @map("shared_terms")
+
+  @@id([bookId, similarBookId])
+  @@map("book_similarities")
 }
 
 model Review {

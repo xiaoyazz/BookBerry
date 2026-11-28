@@ -2,6 +2,7 @@ import express from 'express';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFound } from './errors';
 import { logger } from './logger';
+import { analyticsRouter } from './routes/analytics';
 import { booksRouter } from './routes/books';
 import { healthRouter } from './routes/health';
 import { internalRouter } from './routes/internal';
@@ -24,6 +25,7 @@ export function createApp() {
 
   app.use('/api/health', healthRouter);
   app.use('/api/books', booksRouter);
+  app.use('/api/analytics', analyticsRouter);
   app.use('/api/internal', internalRouter);
 
   app.use(notFound);

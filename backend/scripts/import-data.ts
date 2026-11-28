@@ -1,12 +1,13 @@
 /**
- * Import processed books and reviews (JSONL) into Postgres.
+ * Import processed books, reviews, and (if present) recommendations (JSONL) into Postgres.
  *
  * Usage: npm run db:import -- [directory]   (default: ../data/samples)
  *
- * Safe to re-run: books are upserted and existing reviews are skipped.
+ * Safe to re-run: books are upserted, existing reviews are skipped, and each book's
+ * recommendations are replaced.
  * Ends with a reconciliation report whose counts must add up.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { enqueuePendingAnalysis } from '../src/analysis/queue';
@@ -35,6 +36,14 @@ const reviewSchema = z.object({
   reviewedAt: z.coerce.date(),
   helpfulVotes: z.number().int().min(0).default(0),
   verifiedPurchase: z.boolean().default(false),
+});
+
+const similaritySchema = z.object({
+  bookSourceId: z.string().min(1),
+  similarSourceId: z.string().min(1),
+  score: z.number(),
+  sharedGenres: z.array(z.string()).default([]),
+  sharedTerms: z.array(z.string()).default([]),
 });
 
 type Rejection = { line: number; reason: string };
@@ -87,6 +96,27 @@ async function importReviews(reviews: z.infer<typeof reviewSchema>[]) {
   }
 
   return { inserted, alreadyPresent: rows.length - inserted, unknownBook };
+}
+
+async function importSimilarities(similarities: z.infer<typeof similaritySchema>[]) {
+  const books = await prisma.book.findMany({ select: { id: true, sourceId: true } });
+  const bookIds = new Map(books.map((b) => [b.sourceId, b.id]));
+
+  const rows = [];
+  for (const { bookSourceId, similarSourceId, ...rest } of similarities) {
+    const bookId = bookIds.get(bookSourceId);
+    const similarBookId = bookIds.get(similarSourceId);
+    if (bookId !== undefined && similarBookId !== undefined) {
+      rows.push({ bookId, similarBookId, ...rest });
+    }
+  }
+
+  const affected = [...new Set(rows.map((r) => r.bookId))];
+  await prisma.$transaction([
+    prisma.bookSimilarity.deleteMany({ where: { bookId: { in: affected } } }),
+    prisma.bookSimilarity.createMany({ data: rows }),
+  ]);
+  return { imported: rows.length, unknownBook: similarities.length - rows.length };
 }
 
 async function refreshBookStats() {
@@ -143,6 +173,16 @@ async function main() {
     );
   }
   console.log('Reconciliation OK: every review read is accounted for.');
+
+  const similarPath = path.join(dir, 'similar_books.jsonl');
+  if (existsSync(similarPath)) {
+    const similar = parseJsonl(readFileSync(similarPath, 'utf8'), similaritySchema);
+    const { imported, unknownBook } = await importSimilarities(similar.rows);
+    console.log(
+      `Recommendations: ${imported} imported, ${unknownBook} skipped (unknown book), ${similar.rejected.length} rejected.`,
+    );
+    printRejections('recommendations', similar.rejected);
+  }
 
   const queued = await enqueuePendingAnalysis();
   console.log(

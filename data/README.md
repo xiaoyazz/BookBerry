@@ -18,6 +18,7 @@ Source: Yupeng Hou, Jiacheng Li, Zhankui He, An Yan, Xiusi Chen, Julian McAuley.
 ```bash
 python data/scripts/download_amazon.py     # 1. stream source files once, save a subset to raw/
 python data/scripts/process_amazon.py      # 2. clean, dedupe, drop personal data, write processed/
+(cd ml-service && python -m training.recommend --data ../data/processed)  # 2b. similar books
 cd backend && npm run db:import -- ../data/processed   # 3. import into Postgres, queue analysis
 ```
 

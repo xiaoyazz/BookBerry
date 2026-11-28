@@ -36,6 +36,66 @@ export interface BookQuery {
   page?: number;
 }
 
+export type SentimentLabel = 'positive' | 'neutral' | 'negative';
+export type SentimentCounts = Record<SentimentLabel, number>;
+export interface RatingCount {
+  rating: number;
+  count: number;
+}
+export interface YearCount {
+  year: number;
+  count: number;
+  ratingAvg: number;
+}
+
+export interface Analytics {
+  totals: { books: number; reviews: number; ratingAvg: number | null };
+  sentiment: SentimentCounts;
+  ratings: RatingCount[];
+  reviewsByYear: YearCount[];
+  genres: {
+    genre: string;
+    books: number;
+    reviews: number;
+    ratingAvg: number;
+    positiveShare: number | null;
+  }[];
+  topRated: Book[];
+  topRatedMinReviews: number;
+  modelVersion: string | null;
+}
+
+export interface SimilarBook {
+  book: Book;
+  score: number;
+  sharedGenres: string[];
+  sharedTerms: string[];
+}
+
+export interface BookAnalytics {
+  ratings: RatingCount[];
+  sentiment: SentimentCounts;
+  reviewsByYear: YearCount[];
+  similar: SimilarBook[];
+}
+
+export interface Review {
+  id: number;
+  rating: number;
+  title: string | null;
+  text: string;
+  reviewedAt: string;
+  helpfulVotes: number;
+  verifiedPurchase: boolean;
+  sentiment: { label: SentimentLabel; confidence: number } | null;
+}
+
+export interface ReviewQuery {
+  sentiment?: SentimentLabel;
+  sort?: 'helpful' | 'recent';
+  page?: number;
+}
+
 export class ApiError extends Error {
   status: number;
 
@@ -64,4 +124,9 @@ export const api = {
   books: (query: BookQuery) => get<Page<Book>>('/books', query),
   book: (id: number) => get<Book>(`/books/${id}`),
   genres: () => get<Genre[]>('/books/genres'),
+  mainGenres: () => get<Genre[]>('/books/genres', { main: true }),
+  bookAnalytics: (id: number) => get<BookAnalytics>(`/books/${id}/analytics`),
+  bookReviews: (id: number, query: ReviewQuery) =>
+    get<Page<Review> & { modelVersion: string | null }>(`/books/${id}/reviews`, query),
+  analytics: (genre?: string) => get<Analytics>('/analytics', { genre }),
 };

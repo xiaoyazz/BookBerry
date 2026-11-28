@@ -73,3 +73,29 @@ Short records of choices that are not obvious from the code.
 **nginx re-resolves the backend.** nginx resolves upstream hostnames once at startup by default. After the backend container restarted with a new IP, every API call returned 502. It now resolves through Docker's DNS on each request (cached 10 seconds).
 
 **ML service on host port 8001.** Port 8000 was taken by another local project. Inside Docker the service still listens on 8000.
+
+## Phase 4 — Analytics and recommendations
+
+**Recommendations are precomputed offline.** `ml-service/training/recommend.py` scores every pair of books from three signals: TF-IDF of title and description (0.4), TF-IDF of all review text per book (0.4), and genre overlap (0.2). The top 6 matches per book are imported into `book_similarities`. With about a hundred books the whole job takes seconds, and serving them is a plain database read. An API endpoint for this would add a service call to every page view without any benefit.
+
+**Every match explains itself.** Each recommendation stores the shared genres and the review terms both books' readers use most, such as "goes missing" or "psychological thrillers". Words from either book's title or author are excluded, because reviewers often name the book or compare it to others. An early version split titles on spaces, so "Train:" did not match "train" and leaked into explanations; titles are now split into words with a regex.
+
+**Edition merging uses the main title only.** Amazon's author field sometimes names a translator or contributor, so two editions of _The Diary of a Young Girl_ had different authors. Editions now merge on the title before any colon or bracket, with words like "Deluxe Edition" removed. Two near-duplicates remain (_Harry Potter and the Cursed Child_ "Parts One and Two" vs "Parts 1 & 2", and "Anne Frank: The Diary of a Young Girl"). Catching those needs fuzzy matching, which is not worth the code for two books.
+
+**Retrained after merging.** Stricter merging moved some editions that had been split across train and test. The retrained model scored 0.895 accuracy and 0.628 macro F1, against 0.890 and 0.629 before, so the earlier leakage was not inflating results. The old model was removed.
+
+**Analytics are SQL, scoped once.** `src/analytics.ts` holds each aggregation once, and takes a scope: all reviews, one genre, or one book. The dashboard and book page call the same functions with different scopes. Sentiment always uses the newest model version, so results never mix versions.
+
+**The genre chart drills down.** Without a filter it compares main genres. With a genre selected it compares that genre's subgenres, so the chart never shows a single bar.
+
+**Top rated needs 50 reviews.** Otherwise a book with one 5-star review would lead the list.
+
+**Chart colors were validated, not picked by eye.** Colors were checked with a palette validator for colorblind separation, lightness, and contrast in both modes. Single-series charts use a stronger green than the brand accent, which read as gray. Sentiment uses blue (positive) and red (negative) around a gray midpoint, which stays distinguishable for red-green colorblind readers where green vs red would not. The dark-mode gray was lightened after the first choice failed the colorblind check against red.
+
+**Every chart has a table view.** No value depends on color or hover alone. The sentiment bar also carries an accessible text summary and prints percentages inside blocks wide enough to fit them.
+
+**Charts are mostly HTML.** Only the reviews-per-year chart needs axes, so only it uses Recharts. Horizontal bars and the sentiment bar are styled HTML, which is simpler to make accessible and responsive.
+
+**Chart pages load on demand.** Recharts is about 400 kB. The book and dashboard pages are lazy-loaded, so the explorer does not download it.
+
+**Low-confidence predictions are flagged.** Reviews whose predicted sentiment has confidence below 0.6 show a "Low confidence" tag, so readers know to check the text. This is the human-oversight part of the ML feature.

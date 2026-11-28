@@ -59,11 +59,21 @@ def review_id(row) -> str:
     return "amz-" + hashlib.sha256(key.encode()).hexdigest()[:20]
 
 
-def edition_key(title: str, author: str | None) -> str:
-    """Title and author with edition notes removed, e.g. "(Movie Tie-in Edition)" or "[Large Print]"."""
-    base = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", title.lower())
-    base = re.sub(r"[^a-z0-9]+", " ", base).strip()
-    return f"{base}|{(author or '').lower().strip()}"
+EDITION_WORDS = re.compile(r"\b(a novel|deluxe|edition|anniversary|special|collector'?s|illustrated)\b")
+
+
+def edition_key(title: str) -> str:
+    """Main title, ignoring subtitles and edition notes.
+
+    "Gone Girl: A Novel", "The Girl on the Train (Movie Tie-In)", and "Where the Crawdads
+    Sing Deluxe Edition" all match their plain-title editions. Authors are not part of the
+    key: Amazon often lists a translator or contributor as the author of one edition.
+    Two different books with the same title could merge, an accepted risk for a few
+    hundred bestsellers.
+    """
+    main = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", title.lower()).split(":")[0]
+    main = EDITION_WORDS.sub(" ", main)
+    return re.sub(r"[^a-z0-9]+", " ", main).strip()
 
 
 def process_books(meta: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, str]]:
@@ -85,7 +95,7 @@ def process_books(meta: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, str]]:
         }
     )
     books = books[books["title"] != ""].drop_duplicates(subset="sourceId")
-    books["edition"] = [edition_key(t, a) for t, a in zip(books["title"], books["author"])]
+    books["edition"] = books["title"].map(edition_key)
 
     books = books.sort_values("ratingCount", ascending=False)
     kept_for_edition = books.groupby("edition", sort=False)["sourceId"].first()
