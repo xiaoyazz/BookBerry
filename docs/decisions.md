@@ -103,3 +103,17 @@ Short records of choices that are not obvious from the code.
 ## Phase 5 — dropped
 
 **LLM features were dropped.** Gemini opinion mining, AI-written book summaries, and a reading assistant were planned. They were dropped before any code was written to keep the project focused on the parts it already does well: the data pipeline, the trained model, event-driven processing, and analytics. A deciding factor was the Gemini free tier, whose daily limits for Flash models were as low as about 20 requests in late 2026, which makes a reliable public demo hard without paying. The "frequently discussed topics" chart depended on opinion mining and was dropped with it.
+
+## Phase 6 — Ship
+
+**Pub/Sub push is authenticated by token, not by a private service.** The backend must be public for the website, so `/api/internal` checks the OIDC token Pub/Sub attaches to each push: signed by Google, with the configured audience, issued to the push service account. In production the backend refuses to start without these settings, so it cannot run open by accident. The only exception is when it talks to the local Pub/Sub emulator, which cannot sign tokens; then the check is skipped. (This rule was first tied to NODE_ENV alone, which broke the local Docker setup, since the image sets NODE_ENV=production.)
+
+**The ML service is private.** On Cloud Run it requires authentication. The backend's service account has the invoker role and attaches an identity token to each call.
+
+**A fixed audience string.** The push token audience is `bookberry-analysis-push`, not the backend URL, so it is known before the first deploy.
+
+**Deploys are manual.** The deploy workflow runs only from the Actions tab, uses Workload Identity Federation instead of stored keys, and targets a `production` environment that can require approval. CI runs on every push and pull request.
+
+**Migrations run once, before the new backend.** CI runs `prisma migrate deploy` with Neon's direct connection, then deploys. The app uses the pooled connection.
+
+**Cost limits are part of the config.** Both Cloud Run services scale to zero and cap at 2 instances.

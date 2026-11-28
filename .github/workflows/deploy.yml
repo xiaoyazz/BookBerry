@@ -1,0 +1,78 @@
+# Deploys BookBerry to Google Cloud Run and Firebase Hosting.
+# Manual only: run it from the Actions tab after the one-time setup in docs/deployment.md.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation: no long-lived keys in GitHub.
+
+env:
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  REGION: us-central1
+  REGISTRY: us-central1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/bookberry
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: github-deploy@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build and push images
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$REGISTRY/ml-service:$GITHUB_SHA" ml-service
+          docker build -t "$REGISTRY/backend:$GITHUB_SHA" backend
+          docker push "$REGISTRY/ml-service:$GITHUB_SHA"
+          docker push "$REGISTRY/backend:$GITHUB_SHA"
+
+      - name: Run database migrations
+        working-directory: backend
+        env:
+          # Neon's direct (non-pooled) connection; migrations need a session connection.
+          DATABASE_URL: ${{ secrets.DATABASE_DIRECT_URL }}
+        run: |
+          npm ci
+          npx prisma migrate deploy
+
+      - name: Deploy ML service (private)
+        run: |
+          gcloud run deploy bookberry-ml \
+            --image "$REGISTRY/ml-service:$GITHUB_SHA" \
+            --region "$REGION" \
+            --service-account "bookberry-ml@$PROJECT_ID.iam.gserviceaccount.com" \
+            --no-allow-unauthenticated \
+            --memory 1Gi --cpu 1 \
+            --min-instances 0 --max-instances 2
+
+      - name: Deploy backend
+        run: |
+          ML_URL=$(gcloud run services describe bookberry-ml --region "$REGION" --format 'value(status.url)')
+          gcloud run deploy bookberry-backend \
+            --image "$REGISTRY/backend:$GITHUB_SHA" \
+            --region "$REGION" \
+            --service-account "bookberry-backend@$PROJECT_ID.iam.gserviceaccount.com" \
+            --allow-unauthenticated \
+            --memory 512Mi --cpu 1 \
+            --min-instances 0 --max-instances 2 \
+            --set-secrets "DATABASE_URL=bookberry-database-url:latest" \
+            --set-env-vars "NODE_ENV=production,ML_SERVICE_URL=$ML_URL,ML_SERVICE_AUTH=true,GCP_PROJECT_ID=$PROJECT_ID,PUBSUB_PUSH_AUDIENCE=bookberry-analysis-push,PUBSUB_PUSH_SERVICE_ACCOUNT=bookberry-pubsub-push@$PROJECT_ID.iam.gserviceaccount.com"
+
+      - name: Build and deploy frontend
+        run: |
+          (cd frontend && npm ci && npm run build)
+          npx --yes firebase-tools@15 deploy --only hosting --project "$PROJECT_ID" --non-interactive

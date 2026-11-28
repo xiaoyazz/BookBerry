@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { analyzeReviews } from '../analysis/analyzeReviews';
+import { requirePubSubPush } from '../auth/pubsubPush';
 
 export const internalRouter = Router();
+internalRouter.use(requirePubSubPush());
 
 // The envelope Pub/Sub sends to push endpoints.
 const pushEnvelope = z.object({

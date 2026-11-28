@@ -82,7 +82,7 @@ BookBerry/
 - [x] **Phase 3 — Data and ML:** Amazon dataset pipeline with reconciliation, model training and evaluation ([results](docs/sentiment-model.md)), FastAPI `/predict`, Pub/Sub analysis flow with dead-letter topic.
 - [x] **Phase 4 — Analytics:** dashboard with genre filter, book detail page (sentiment, ratings, trends, reviews with confidence flags), content-based recommendations with explanations.
 - [~] **Phase 5 — AI (dropped):** Gemini opinion mining, AI summaries, and a reading assistant were planned and dropped before implementation to keep the project focused. See `docs/decisions.md`.
-- [ ] **Phase 6 — Ship:** test pass, README, AI development notes, GitHub Actions, Cloud Run + Firebase deployment config, Pub/Sub push authentication (verify OIDC token on `/api/internal`).
+- [x] **Phase 6 — Ship:** README with screenshots, AI-assisted development notes, GitHub Actions CI, manual deploy workflow, Cloud Run + Firebase config and guide, Pub/Sub push and ML service authentication. Deployment itself has not been run.
 
 Each phase ends with tests and builds passing, a quality review, this checklist updated, and decisions recorded in `docs/decisions.md`.
 

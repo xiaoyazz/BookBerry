@@ -11,9 +11,25 @@ const envSchema = z.object({
   // Local only: when set, the backend creates topics and a push subscription in the emulator.
   PUBSUB_EMULATOR_HOST: z.string().optional(),
   PUBSUB_PUSH_ENDPOINT: z.url().optional(),
+  // Production: push requests must carry a Google-signed token for this audience and account.
+  PUBSUB_PUSH_AUDIENCE: z.string().min(1).optional(),
+  PUBSUB_PUSH_SERVICE_ACCOUNT: z.email().optional(),
+  // Production: call the private ML service with a Google identity token.
+  ML_SERVICE_AUTH: z.stringbool().default(false),
 });
 
-const parsed = envSchema.safeParse(process.env);
+const parsed = envSchema
+  .superRefine((env, ctx) => {
+    // Fail closed: production must never accept unauthenticated analysis jobs. The one
+    // exception is the local Pub/Sub emulator (Docker Compose), which cannot sign tokens.
+    if (env.NODE_ENV === 'production' && !env.PUBSUB_EMULATOR_HOST) {
+      for (const key of ['PUBSUB_PUSH_AUDIENCE', 'PUBSUB_PUSH_SERVICE_ACCOUNT'] as const) {
+        if (!env[key])
+          ctx.addIssue({ code: 'custom', path: [key], message: 'Required in production' });
+      }
+    }
+  })
+  .safeParse(process.env);
 
 if (!parsed.success) {
   console.error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
