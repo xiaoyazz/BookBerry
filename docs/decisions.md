@@ -23,3 +23,21 @@ Short records of choices that are not obvious from the code.
 **Request logs exclude headers.** Logs keep only method, URL, and status code. Headers can contain tokens or personal data.
 
 **Pub/Sub emulator deferred to Phase 3.** It is added to Docker Compose when the analysis flow first uses it, rather than running unused.
+
+## Phase 2 — Book explorer
+
+**Filters live in the URL.** Search, genre, rating, sort, and page are query parameters, so a filtered view can be shared or bookmarked and the Back button works. React Router's `useSearchParams` is the only state; there is no separate store.
+
+**Search submits on Enter or the Search button.** No search-as-you-type. It avoids debounce logic and a request per keystroke, and the input stays uncontrolled.
+
+**Semantic color tokens for theming.** Components use names like `bg-page`, `text-muted`, and `text-accent`. Light and dark mode only swap CSS variables, so components need no `dark:` variants. The theme is applied by a small inline script before React loads, so there is no flash of the wrong theme.
+
+**Generated covers.** Books without a cover image get a typographic cover with the title and author on a muted color picked from the book id. It is marked `aria-hidden` because the title is always shown next to it.
+
+**No retries for 4xx responses.** TanStack Query retries once on network or server errors only. A 404 will not change on retry, and retrying it delayed the "not found" page.
+
+**Frontend tooling follows the Vite template.** The frontend uses TypeScript 7 and oxlint from the current Vite template. The backend stays on TypeScript 6 and ESLint because ts-jest and typescript-eslint do not support TypeScript 7 yet.
+
+**nginx in Docker Compose stands in for Firebase Hosting.** It serves the built app and forwards `/api` to the backend, matching the single-origin setup in production.
+
+**Book page is basic for now.** It shows book information only. Rating distribution, sentiment, opinions, and recommendations are added in Phase 4.

@@ -12,16 +12,16 @@ AI-powered book review analytics: explore books, see what readers think, get rec
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts |
-| Backend | Node.js, Express, TypeScript, Prisma, PostgreSQL, Zod |
-| ML service | Python, FastAPI, pandas, scikit-learn, joblib |
-| AI | Gemini (Google Gen AI SDK): opinion mining and reading assistant |
-| Messaging | Google Cloud Pub/Sub (local emulator in Docker Compose) |
-| Tests | Vitest (frontend), Jest + Supertest (backend), Pytest (ML) |
-| Hosting | Firebase Hosting (frontend), Cloud Run (backend, ML service), Neon (PostgreSQL) |
-| CI/CD | GitHub Actions |
+| Layer      | Choice                                                                          |
+| ---------- | ------------------------------------------------------------------------------- |
+| Frontend   | React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts   |
+| Backend    | Node.js, Express, TypeScript, Prisma, PostgreSQL, Zod                           |
+| ML service | Python, FastAPI, pandas, scikit-learn, joblib                                   |
+| AI         | Gemini (Google Gen AI SDK): opinion mining and reading assistant                |
+| Messaging  | Google Cloud Pub/Sub (local emulator in Docker Compose)                         |
+| Tests      | Vitest (frontend), Jest + Supertest (backend), Pytest (ML)                      |
+| Hosting    | Firebase Hosting (frontend), Cloud Run (backend, ML service), Neon (PostgreSQL) |
+| CI/CD      | GitHub Actions                                                                  |
 
 ## Architecture
 
@@ -87,7 +87,7 @@ BookBerry/
 ## Phases
 
 - [x] **Phase 1 — Foundation:** repo setup, Docker Compose (Postgres, backend), Prisma schema, synthetic sample data, import script with reconciliation, health check.
-- [ ] **Phase 2 — Book explorer:** books API (search, filter, sort, pagination), frontend layout, book cards, light/dark mode.
+- [x] **Phase 2 — Book explorer:** books API (search, filter, sort, pagination), frontend layout, book cards, basic book page, light/dark mode.
 - [ ] **Phase 3 — Data and ML:** real dataset pipeline with reconciliation, model training and evaluation, FastAPI `/predict`, Pub/Sub analysis flow (emulator added to Docker Compose here, when first used).
 - [ ] **Phase 4 — Analytics:** dashboard, book detail page, recommendations.
 - [ ] **Phase 5 — AI:** Gemini opinion mining and reading assistant.

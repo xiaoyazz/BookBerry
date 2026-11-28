@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic colors. Components use these names, and only the variables change in dark mode. */
+@theme inline {
+  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+}
+
+:root {
+  --page: #faf7f2;
+  --surface: #ffffff;
+  --ink: #1f1d1a;
+  --muted: #6b655c;
+  --line: #e7e1d6;
+  --accent: #1f4d3a;
+  --accent-soft: #e6eee9;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --page: #141613;
+  --surface: #1c1f1b;
+  --ink: #ece8e1;
+  --muted: #a29d94;
+  --line: #30342e;
+  --accent: #8fbf9f;
+  --accent-soft: #233229;
+  --on-accent: #141613;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-page text-ink antialiased;
+}
