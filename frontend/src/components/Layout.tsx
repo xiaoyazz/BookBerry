@@ -4,7 +4,6 @@ import { ThemeToggle } from './ThemeToggle';
 const navItems = [
   { to: '/', label: 'Explore' },
   { to: '/dashboard', label: 'Dashboard' },
-  { to: '/about', label: 'About' },
 ];
 
 export function Layout() {
