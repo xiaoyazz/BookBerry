@@ -1,0 +1,29 @@
+import express from 'express';
+import { pinoHttp } from 'pino-http';
+import { errorHandler, notFound } from './errors';
+import { logger } from './logger';
+import { healthRouter } from './routes/health';
+
+export function createApp() {
+  const app = express();
+  app.disable('x-powered-by');
+
+  app.use(
+    pinoHttp({
+      logger,
+      // Log only what helps debugging. Headers can carry tokens or personal data.
+      serializers: {
+        req: (req) => ({ method: req.method, url: req.url }),
+        res: (res) => ({ statusCode: res.statusCode }),
+      },
+    }),
+  );
+  app.use(express.json());
+
+  app.use('/api/health', healthRouter);
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}

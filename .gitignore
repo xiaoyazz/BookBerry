@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+.DS_Store
+
+# Generated Prisma client
+backend/src/generated/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Large or licensed datasets are downloaded, never committed
+data/raw/
+data/processed/

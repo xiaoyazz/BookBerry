@@ -1,0 +1,52 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Where a record came from. Synthetic data must never be shown as real reviews.
+enum DataSource {
+  SYNTHETIC
+  AMAZON_2023
+}
+
+model Book {
+  id            Int        @id @default(autoincrement())
+  sourceId      String     @unique @map("source_id")
+  source        DataSource
+  title         String
+  author        String?
+  description   String?
+  genres        String[]
+  coverUrl      String?    @map("cover_url")
+  publishedYear Int?       @map("published_year")
+  /// Denormalized from reviews by the import script, so lists can sort by them.
+  ratingAvg     Float      @default(0) @map("rating_avg")
+  reviewCount   Int        @default(0) @map("review_count")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  reviews       Review[]
+
+  @@map("books")
+}
+
+model Review {
+  id               Int      @id @default(autoincrement())
+  sourceId         String   @unique @map("source_id")
+  bookId           Int      @map("book_id")
+  book             Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  rating           Int
+  title            String?
+  text             String
+  reviewedAt       DateTime @map("reviewed_at")
+  helpfulVotes     Int      @default(0) @map("helpful_votes")
+  verifiedPurchase Boolean  @default(false) @map("verified_purchase")
+
+  @@index([bookId])
+  @@index([reviewedAt])
+  @@map("reviews")
+}
