@@ -8,50 +8,50 @@ Amazon Reviews 2023 Books subset: 20,497 reviews of 106 books after cleaning and
 
 Labels come from star ratings: 1–2 negative, 3 neutral, 4–5 positive. Ratings are not model inputs.
 
-| Split | Books | Reviews | Positive | Neutral | Negative |
-|---|---:|---:|---:|---:|---:|
-| Train | 74 | 14,523 | 12,223 | 909 | 1,391 |
-| Validation | 16 | 2,432 | 2,127 | 107 | 198 |
-| Test | 16 | 2,790 | 2,422 | 150 | 218 |
+| Split      | Books | Reviews | Positive | Neutral | Negative |
+| ---------- | ----: | ------: | -------: | ------: | -------: |
+| Train      |    74 |  14,523 |   12,223 |     909 |    1,391 |
+| Validation |    16 |   2,432 |    2,127 |     107 |      198 |
+| Test       |    16 |   2,790 |    2,422 |     150 |      218 |
 
 Splits are grouped by book: no book appears in more than one split. Editions of the same book are merged before splitting, so a hardcover cannot be in training while its paperback is in test.
 
 ## Model selection (validation, macro F1)
 
-| Model | Setting | Macro F1 |
-|---|---|---:|
-| Logistic Regression | C = 0.5 | 0.631 |
-| Logistic Regression | C = 2.0 | 0.632 |
+| Model                   | Setting     |  Macro F1 |
+| ----------------------- | ----------- | --------: |
+| Logistic Regression     | C = 0.5     |     0.631 |
+| Logistic Regression     | C = 2.0     |     0.632 |
 | **Logistic Regression** | **C = 8.0** | **0.643** |
-| Complement Naive Bayes | alpha = 0.1 | 0.597 |
-| Complement Naive Bayes | alpha = 0.5 | 0.380 |
-| Complement Naive Bayes | alpha = 1.0 | 0.332 |
+| Complement Naive Bayes  | alpha = 0.1 |     0.597 |
+| Complement Naive Bayes  | alpha = 0.5 |     0.380 |
+| Complement Naive Bayes  | alpha = 1.0 |     0.332 |
 
 Both use TF-IDF on words and word pairs. The best of each model was refit on train + validation and scored once on the test set.
 
 ## Test results
 
-| Model | Accuracy | Macro F1 |
-|---|---:|---:|
-| **Logistic Regression (deployed)** | **0.895** | **0.628** |
-| Complement Naive Bayes | 0.888 | 0.596 |
-| Always predict "positive" (baseline) | 0.868 | 0.310 |
+| Model                                |  Accuracy |  Macro F1 |
+| ------------------------------------ | --------: | --------: |
+| **Logistic Regression (deployed)**   | **0.895** | **0.628** |
+| Complement Naive Bayes               |     0.888 |     0.596 |
+| Always predict "positive" (baseline) |     0.868 |     0.310 |
 
 Per class, Logistic Regression:
 
-| Class | Precision | Recall | F1 | Support |
-|---|---:|---:|---:|---:|
-| Negative | 0.619 | 0.619 | 0.619 | 218 |
-| Neutral | 0.317 | 0.300 | 0.308 | 150 |
-| Positive | 0.954 | 0.957 | 0.955 | 2,422 |
+| Class    | Precision | Recall |    F1 | Support |
+| -------- | --------: | -----: | ----: | ------: |
+| Negative |     0.619 |  0.619 | 0.619 |     218 |
+| Neutral  |     0.317 |  0.300 | 0.308 |     150 |
+| Positive |     0.954 |  0.957 | 0.955 |   2,422 |
 
 Confusion matrix (rows are true labels, columns are predictions):
 
-| | Negative | Neutral | Positive |
-|---|---:|---:|---:|
-| **Negative** | 135 | 37 | 46 |
-| **Neutral** | 38 | 45 | 67 |
-| **Positive** | 45 | 60 | 2,317 |
+|              | Negative | Neutral | Positive |
+| ------------ | -------: | ------: | -------: |
+| **Negative** |      135 |      37 |       46 |
+| **Neutral**  |       38 |      45 |       67 |
+| **Positive** |       45 |      60 |    2,317 |
 
 ## What the numbers say
 
@@ -62,6 +62,6 @@ Confusion matrix (rows are true labels, columns are predictions):
 
 ## Ideas not yet tried
 
-- Aspect-level opinions from an LLM (Phase 5) may capture mixed reviews better than one label per review.
+- Aspect-level sentiment (plot, pacing, characters…) would capture mixed reviews better than one label per review.
 - Calibrating confidence scores, so "low confidence" can be used to flag reviews for human review.
 - A small transformer model; likely better on neutral, at a higher serving cost.

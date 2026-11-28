@@ -1,6 +1,6 @@
 # BookBerry
 
-BookBerry is a full-stack web app that analyzes thousands of real book reviews with a custom sentiment model and Gemini, turning them into interactive analytics, recommendations, and an AI reading assistant whose answers are based on the review data.
+BookBerry is a full-stack web app that analyzes 20,000 real book reviews with a custom sentiment model, turning them into interactive analytics and explained book recommendations.
 
 > Work in progress. See [PLAN.md](PLAN.md) for scope and progress, and [docs/decisions.md](docs/decisions.md) for engineering decisions.
 

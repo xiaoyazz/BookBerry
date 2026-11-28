@@ -1,12 +1,11 @@
 # BookBerry — Implementation Plan
 
-AI-powered book review analytics: explore books, see what readers think, get recommendations, and ask an AI assistant grounded in real review data.
+Book review analytics: explore books, see what readers think, and get recommendations, powered by a custom sentiment model and an event-driven analysis pipeline.
 
 ## Guiding principles
 
 - Simple, readable code. No abstraction until it is needed twice.
 - Everything runs locally with `docker compose up`, with no paid service required.
-- AI features are optional. Without a Gemini API key the app still works and hides AI sections.
 - Real metrics only. Model scores come from actual evaluation runs.
 - Small, reviewable steps. Pause after each phase for review.
 
@@ -17,7 +16,6 @@ AI-powered book review analytics: explore books, see what readers think, get rec
 | Frontend   | React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Recharts   |
 | Backend    | Node.js, Express, TypeScript, Prisma, PostgreSQL, Zod                           |
 | ML service | Python, FastAPI, pandas, scikit-learn, joblib                                   |
-| AI         | Gemini (Google Gen AI SDK): opinion mining and reading assistant                |
 | Messaging  | Google Cloud Pub/Sub (local emulator in Docker Compose)                         |
 | Tests      | Vitest (frontend), Jest + Supertest (backend), Pytest (ML)                      |
 | Hosting    | Firebase Hosting (frontend), Cloud Run (backend, ML service), Neon (PostgreSQL) |
@@ -36,13 +34,12 @@ Browser ──> Firebase Hosting (React)
           Cloud Run: ml-service   Pub/Sub topic: review-analysis
               (FastAPI /predict)       (+ dead-letter topic)
               │
-          Gemini API (optional)
 ```
 
 - The frontend only talks to the backend. Firebase Hosting rewrites `/api/**` to Cloud Run, so there is one origin and no CORS.
 - The backend owns the database (Prisma schema is the single source of truth).
 - The ML service is stateless: it loads a versioned model file and serves predictions.
-- Review analysis is event driven: importing reviews publishes jobs to Pub/Sub. Pub/Sub pushes each job to a backend endpoint, which calls the ML service (and Gemini if configured) and stores the result.
+- Review analysis is event driven: importing reviews publishes jobs to Pub/Sub. Pub/Sub pushes each job to a backend endpoint, which calls the ML service and stores the result.
 - Processing is idempotent: results are keyed by `(review_id, model_version)`, so retries never duplicate work or cost. Failed jobs go to a dead-letter topic.
 
 ## Data
@@ -59,12 +56,6 @@ Browser ──> Firebase Hosting (React)
 - Preprocessing, TF-IDF, Logistic Regression vs Naive Bayes, split by book to avoid leakage.
 - Report accuracy, precision, recall, F1, and a confusion matrix from the actual run, saved to `ml-service/models/<version>/metrics.json`.
 - Recommendations: TF-IDF on description + genres + frequent review terms, cosine similarity. Precomputed in the pipeline and stored in the database with scores and a short explanation.
-
-## AI features (Gemini, optional)
-
-- Opinion mining: for a capped sample of reviews per book, extract `{aspect, sentiment, evidence}` for plot, characters, writing style, pacing, ending, world-building, emotional impact. Stored and aggregated, never recomputed.
-- Every AI opinion links back to the review text it came from. Low-confidence predictions are flagged.
-- Reading assistant: retrieve the book's stored analysis plus relevant reviews (Postgres full-text search), then answer with citations. Say when the data does not support an answer.
 
 ## Repository layout
 
@@ -89,15 +80,15 @@ BookBerry/
 - [x] **Phase 1 — Foundation:** repo setup, Docker Compose (Postgres, backend), Prisma schema, synthetic sample data, import script with reconciliation, health check.
 - [x] **Phase 2 — Book explorer:** books API (search, filter, sort, pagination), frontend layout, book cards, basic book page, light/dark mode.
 - [x] **Phase 3 — Data and ML:** Amazon dataset pipeline with reconciliation, model training and evaluation ([results](docs/sentiment-model.md)), FastAPI `/predict`, Pub/Sub analysis flow with dead-letter topic.
-- [x] **Phase 4 — Analytics:** dashboard with genre filter, book detail page (sentiment, ratings, trends, reviews with confidence flags), content-based recommendations with explanations. Frequently discussed topics move to Phase 5 (from opinion mining).
-- [ ] **Phase 5 — AI:** Gemini opinion mining and reading assistant.
+- [x] **Phase 4 — Analytics:** dashboard with genre filter, book detail page (sentiment, ratings, trends, reviews with confidence flags), content-based recommendations with explanations.
+- [~] **Phase 5 — AI (dropped):** Gemini opinion mining, AI summaries, and a reading assistant were planned and dropped before implementation to keep the project focused. See `docs/decisions.md`.
 - [ ] **Phase 6 — Ship:** test pass, README, AI development notes, GitHub Actions, Cloud Run + Firebase deployment config, Pub/Sub push authentication (verify OIDC token on `/api/internal`).
 
 Each phase ends with tests and builds passing, a quality review, this checklist updated, and decisions recorded in `docs/decisions.md`.
 
 ## Out of scope
 
-Kubernetes, Redis, user accounts, writing reviews in the app, real-time updates.
+Kubernetes, Redis, user accounts, writing reviews in the app, real-time updates, LLM features (opinion mining, AI summaries, reading assistant).
 
 ## Needs approval before doing
 

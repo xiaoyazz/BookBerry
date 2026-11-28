@@ -99,3 +99,7 @@ Short records of choices that are not obvious from the code.
 **Chart pages load on demand.** Recharts is about 400 kB. The book and dashboard pages are lazy-loaded, so the explorer does not download it.
 
 **Low-confidence predictions are flagged.** Reviews whose predicted sentiment has confidence below 0.6 show a "Low confidence" tag, so readers know to check the text. This is the human-oversight part of the ML feature.
+
+## Phase 5 — dropped
+
+**LLM features were dropped.** Gemini opinion mining, AI-written book summaries, and a reading assistant were planned. They were dropped before any code was written to keep the project focused on the parts it already does well: the data pipeline, the trained model, event-driven processing, and analytics. A deciding factor was the Gemini free tier, whose daily limits for Flash models were as low as about 20 requests in late 2026, which makes a reliable public demo hard without paying. The "frequently discussed topics" chart depended on opinion mining and was dropped with it.
