@@ -15,6 +15,22 @@ services:
       timeout: 3s
       retries: 10
 
+  pubsub:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command: gcloud beta emulators pubsub start --host-port=0.0.0.0:8085 --project=bookberry-local
+    ports:
+      - '8085:8085'
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', 'http://localhost:8085']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ml-service:
+    build: ./ml-service
+    ports:
+      - '8001:8000'
+
   backend:
     build: ./backend
     # Local only: apply migrations on start. In production, CI runs them before deploying.
@@ -23,11 +39,21 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-bookberry}:${POSTGRES_PASSWORD:-bookberry}@postgres:5432/${POSTGRES_DB:-bookberry}
       PORT: 3000
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      ML_SERVICE_URL: http://ml-service:8000
+      GCP_PROJECT_ID: bookberry-local
+      PUBSUB_EMULATOR_HOST: pubsub:8085
+      PUBSUB_PUSH_ENDPOINT: http://backend:3000/api/internal/analysis
+      # Not on Google Cloud locally: skip the metadata-server lookup the Google client tries.
+      METADATA_SERVER_DETECTION: none
     ports:
       - '3000:3000'
     depends_on:
       postgres:
         condition: service_healthy
+      pubsub:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
 
   frontend:
     build: ./frontend

@@ -4,6 +4,7 @@ import { errorHandler, notFound } from './errors';
 import { logger } from './logger';
 import { booksRouter } from './routes/books';
 import { healthRouter } from './routes/health';
+import { internalRouter } from './routes/internal';
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp() {
 
   app.use('/api/health', healthRouter);
   app.use('/api/books', booksRouter);
+  app.use('/api/internal', internalRouter);
 
   app.use(notFound);
   app.use(errorHandler);

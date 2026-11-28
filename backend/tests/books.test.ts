@@ -9,9 +9,27 @@ const genre = `test-genre-${Date.now()}`;
 const prefix = `test-${Date.now()}`;
 
 const testBooks = [
-  { title: 'Alpha Test Book', author: 'Ada Writer', ratingAvg: 4.5, reviewCount: 10, publishedYear: 2001 },
-  { title: 'Beta Test Book', author: 'Ben Author', ratingAvg: 3.2, reviewCount: 40, publishedYear: 2020 },
-  { title: 'Gamma Test Book', author: 'Ada Writer', ratingAvg: 2.1, reviewCount: 5, publishedYear: 2010 },
+  {
+    title: 'Alpha Test Book',
+    author: 'Ada Writer',
+    ratingAvg: 4.5,
+    reviewCount: 10,
+    publishedYear: 2001,
+  },
+  {
+    title: 'Beta Test Book',
+    author: 'Ben Author',
+    ratingAvg: 3.2,
+    reviewCount: 40,
+    publishedYear: 2020,
+  },
+  {
+    title: 'Gamma Test Book',
+    author: 'Ada Writer',
+    ratingAvg: 2.1,
+    reviewCount: 5,
+    publishedYear: 2010,
+  },
 ];
 
 let firstId: number;

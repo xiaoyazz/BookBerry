@@ -45,8 +45,28 @@ model Review {
   reviewedAt       DateTime @map("reviewed_at")
   helpfulVotes     Int      @default(0) @map("helpful_votes")
   verifiedPurchase Boolean  @default(false) @map("verified_purchase")
+  sentiments       ReviewSentiment[]
 
   @@index([bookId])
   @@index([reviewedAt])
   @@map("reviews")
+}
+
+enum Sentiment {
+  NEGATIVE
+  NEUTRAL
+  POSITIVE
+}
+
+/// One prediction per review per model version, so re-delivered jobs never create duplicates.
+model ReviewSentiment {
+  reviewId     Int       @map("review_id")
+  review       Review    @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  modelVersion String    @map("model_version")
+  label        Sentiment
+  confidence   Float
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@id([reviewId, modelVersion])
+  @@map("review_sentiments")
 }

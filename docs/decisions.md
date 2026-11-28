@@ -41,3 +41,35 @@ Short records of choices that are not obvious from the code.
 **nginx in Docker Compose stands in for Firebase Hosting.** It serves the built app and forwards `/api` to the backend, matching the single-origin setup in production.
 
 **Book page is basic for now.** It shows book information only. Rating distribution, sentiment, opinions, and recommendations are added in Phase 4.
+
+## Phase 3 — Data and ML
+
+**Dataset: Amazon Reviews 2023, Books, streamed once.** The full Books files are about 35 GB and are ordered by reviewer, not by book, so reading only the start of them yields one or two reviews per book. The download script streams both files once and keeps about 300 books and up to 150 sampled reviews each. Hugging Face's query API does not support this dataset because it uses a custom loading script. See [data/README.md](../data/README.md) for license notes.
+
+**Reservoir sampling per book.** Keeping the first 150 reviews would bias toward whichever reviewers appear first in the file. Reservoir sampling gives every review of a book an equal chance with fixed memory.
+
+**Weak labels, no rating features.** Star ratings become labels (1–2 negative, 3 neutral, 4–5 positive) and are never model inputs, so the model learns from text alone.
+
+**Splits grouped by book.** Train, validation, and test never share a book. A random split would let the model score well by memorizing book-specific words like character names, which would not hold for new books. Identical review texts are removed before splitting for the same reason.
+
+**Model selection on validation, one look at test.** Logistic Regression and Complement Naive Bayes are each tuned on the validation set. The best of each is refit on train + validation and scored once on the test set. The model with the higher validation score is deployed. A majority-class baseline is reported for context. Complement NB is the Naive Bayes variant designed for imbalanced text classes, and Logistic Regression uses balanced class weights, because positive reviews far outnumber the others.
+
+**One module for preprocessing.** `ml-service/app/model.py` holds text cleaning, labeling, and the pipeline. Training and serving both import it, and the TF-IDF step is inside the saved pipeline, so the service can never preprocess differently from training.
+
+**Model versioning.** Each training run writes `models/sentiment-<UTC timestamp>/` with `model.joblib` and `metrics.json`. The service loads the newest version unless `MODEL_VERSION` pins one, and every stored prediction records the version that produced it.
+
+**Pub/Sub push to the backend.** Imports publish batches of 50 review ids. Pub/Sub pushes each message to `POST /api/internal/analysis`, which calls the ML service and stores results. A 2xx acknowledges; anything else is retried with backoff, and after 5 attempts the message goes to a dead-letter topic with a pull subscription for inspection. Push avoids a separately running worker process.
+
+**Idempotent analysis.** Results are keyed by `(review_id, model_version)` and inserted with `skipDuplicates`, so a re-delivered message cannot create duplicates.
+
+**The push endpoint must be authenticated in production.** Locally the emulator sends no credentials. Before deploying, the endpoint will verify the OIDC token Pub/Sub attaches to push requests (Phase 6).
+
+**Editions are merged.** Amazon lists editions of one book separately (hardcover, movie tie-in, large print). They are merged by title and author, ignoring bracketed edition notes, into the most-rated edition. This removed 136 of 300 downloaded entries. Without it the explorer shows duplicates, and two editions of one book could land in different splits.
+
+**Books need at least 10 reviews.** Fewer is not enough for rating or sentiment breakdowns. 30 books were dropped, leaving 134.
+
+**Dead-lettering checked against the emulator.** Sources disagreed on whether the Pub/Sub emulator supports dead-letter topics. A malformed message published to the local emulator was rejected 5 times and then delivered to the dead-letter subscription with its delivery count, so the local setup matches production behavior.
+
+**nginx re-resolves the backend.** nginx resolves upstream hostnames once at startup by default. After the backend container restarted with a new IP, every API call returned 502. It now resolves through Docker's DNS on each request (cached 10 seconds).
+
+**ML service on host port 8001.** Port 8000 was taken by another local project. Inside Docker the service still listens on 8000.

@@ -1,0 +1,226 @@
+{
+  "version": "sentiment-20261128-0525",
+  "trainedAt": "2026-11-28T05:25:36+00:00",
+  "chosenModel": "logistic_regression",
+  "selection": "highest validation macro F1",
+  "labeling": "1-2 stars negative, 3 neutral, 4-5 positive (weak labels)",
+  "cleaning": {
+    "loaded": 20438,
+    "emptyRemoved": 0,
+    "duplicatesRemoved": 767
+  },
+  "splits": {
+    "train": {
+      "reviews": 13498,
+      "books": 93,
+      "positive": 11494,
+      "negative": 1207,
+      "neutral": 797
+    },
+    "validation": {
+      "reviews": 3109,
+      "books": 20,
+      "positive": 2553,
+      "negative": 343,
+      "neutral": 213
+    },
+    "test": {
+      "reviews": 3064,
+      "books": 21,
+      "positive": 2665,
+      "negative": 250,
+      "neutral": 149
+    }
+  },
+  "validation": [
+    {
+      "model": "logistic_regression",
+      "params": {
+        "C": 0.5
+      },
+      "macroF1": 0.6499
+    },
+    {
+      "model": "logistic_regression",
+      "params": {
+        "C": 2.0
+      },
+      "macroF1": 0.642
+    },
+    {
+      "model": "logistic_regression",
+      "params": {
+        "C": 8.0
+      },
+      "macroF1": 0.6555
+    },
+    {
+      "model": "naive_bayes",
+      "params": {
+        "alpha": 0.1
+      },
+      "macroF1": 0.61
+    },
+    {
+      "model": "naive_bayes",
+      "params": {
+        "alpha": 0.5
+      },
+      "macroF1": 0.3682
+    },
+    {
+      "model": "naive_bayes",
+      "params": {
+        "alpha": 1.0
+      },
+      "macroF1": 0.3269
+    }
+  ],
+  "test": {
+    "logistic_regression": {
+      "accuracy": 0.8897,
+      "macroF1": 0.6292,
+      "perClass": {
+        "negative": {
+          "precision": 0.6216,
+          "recall": 0.644,
+          "f1": 0.6326,
+          "support": 250
+        },
+        "neutral": {
+          "precision": 0.2994,
+          "recall": 0.3154,
+          "f1": 0.3072,
+          "support": 149
+        },
+        "positive": {
+          "precision": 0.9509,
+          "recall": 0.9448,
+          "f1": 0.9479,
+          "support": 2665
+        }
+      },
+      "confusionMatrix": {
+        "labels": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "matrix": [
+          [
+            161,
+            28,
+            61
+          ],
+          [
+            33,
+            47,
+            69
+          ],
+          [
+            65,
+            82,
+            2518
+          ]
+        ]
+      }
+    },
+    "naive_bayes": {
+      "accuracy": 0.8851,
+      "macroF1": 0.5995,
+      "perClass": {
+        "negative": {
+          "precision": 0.5325,
+          "recall": 0.72,
+          "f1": 0.6122,
+          "support": 250
+        },
+        "neutral": {
+          "precision": 0.3187,
+          "recall": 0.1946,
+          "f1": 0.2417,
+          "support": 149
+        },
+        "positive": {
+          "precision": 0.9499,
+          "recall": 0.9392,
+          "f1": 0.9445,
+          "support": 2665
+        }
+      },
+      "confusionMatrix": {
+        "labels": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "matrix": [
+          [
+            180,
+            13,
+            57
+          ],
+          [
+            45,
+            29,
+            75
+          ],
+          [
+            113,
+            49,
+            2503
+          ]
+        ]
+      }
+    },
+    "majorityBaseline": {
+      "predicts": "positive",
+      "accuracy": 0.8698,
+      "macroF1": 0.3101,
+      "perClass": {
+        "negative": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 250
+        },
+        "neutral": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 149
+        },
+        "positive": {
+          "precision": 0.8698,
+          "recall": 1.0,
+          "f1": 0.9304,
+          "support": 2665
+        }
+      },
+      "confusionMatrix": {
+        "labels": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "matrix": [
+          [
+            0,
+            0,
+            250
+          ],
+          [
+            0,
+            0,
+            149
+          ],
+          [
+            0,
+            0,
+            2665
+          ]
+        ]
+      }
+    }
+  }
+}

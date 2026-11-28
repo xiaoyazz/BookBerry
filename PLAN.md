@@ -88,10 +88,10 @@ BookBerry/
 
 - [x] **Phase 1 — Foundation:** repo setup, Docker Compose (Postgres, backend), Prisma schema, synthetic sample data, import script with reconciliation, health check.
 - [x] **Phase 2 — Book explorer:** books API (search, filter, sort, pagination), frontend layout, book cards, basic book page, light/dark mode.
-- [ ] **Phase 3 — Data and ML:** real dataset pipeline with reconciliation, model training and evaluation, FastAPI `/predict`, Pub/Sub analysis flow (emulator added to Docker Compose here, when first used).
+- [x] **Phase 3 — Data and ML:** Amazon dataset pipeline with reconciliation, model training and evaluation ([results](docs/sentiment-model.md)), FastAPI `/predict`, Pub/Sub analysis flow with dead-letter topic.
 - [ ] **Phase 4 — Analytics:** dashboard, book detail page, recommendations.
 - [ ] **Phase 5 — AI:** Gemini opinion mining and reading assistant.
-- [ ] **Phase 6 — Ship:** test pass, README, AI development notes, GitHub Actions, Cloud Run + Firebase deployment config.
+- [ ] **Phase 6 — Ship:** test pass, README, AI development notes, GitHub Actions, Cloud Run + Firebase deployment config, Pub/Sub push authentication (verify OIDC token on `/api/internal`).
 
 Each phase ends with tests and builds passing, a quality review, this checklist updated, and decisions recorded in `docs/decisions.md`.
 

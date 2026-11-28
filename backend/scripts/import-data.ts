@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
+import { enqueuePendingAnalysis } from '../src/analysis/queue';
 import { prisma } from '../src/db';
 import { DataSource } from '../src/generated/prisma/client';
 
@@ -142,6 +143,11 @@ async function main() {
     );
   }
   console.log('Reconciliation OK: every review read is accounted for.');
+
+  const queued = await enqueuePendingAnalysis();
+  console.log(
+    `Queued ${queued.reviews} reviews for analysis in ${queued.messages} Pub/Sub messages.`,
+  );
 }
 
 if (require.main === module) {

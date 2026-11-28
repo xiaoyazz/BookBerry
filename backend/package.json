@@ -17,9 +17,11 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:import": "tsx --env-file-if-exists=../.env scripts/import-data.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "analysis:enqueue": "tsx --env-file-if-exists=../.env scripts/enqueue-analysis.ts"
   },
   "dependencies": {
+    "@google-cloud/pubsub": "^6.4.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10",
